@@ -6,12 +6,14 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ServisController;
 use App\Http\Controllers\TransaksiController;
+use App\Http\Controllers\Admin\LaporanController;
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\AdminServisController;
 use App\Http\Controllers\Admin\AdminTransaksiController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -93,9 +95,9 @@ Route::middleware(['auth', 'customer'])->group(function () {
 });
 
 /*
-|--------------------------------------------------------------------------
+|--------------------------------------------------------------------------|
 | ADMIN AREA (AUTH + ROLE ADMIN/SUPER_ADMIN)
-|--------------------------------------------------------------------------
+|--------------------------------------------------------------------------|
 */
 Route::prefix('admin')
     ->name('admin.')
@@ -105,9 +107,15 @@ Route::prefix('admin')
         // Dashboard
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-        // CRUD kategori & servis (admin)
-        Route::resource('kategori', KategoriController::class)->names('kategori');
-        Route::resource('servis', AdminServisController::class)->names('servis');
+        // CRUD kategori & servis (admin) - modal only (tanpa halaman create)
+    Route::resource('kategori', KategoriController::class)
+        ->except(['create'])
+        ->names('kategori');
+
+    Route::resource('servis', AdminServisController::class)
+        ->except(['create'])
+        ->names('servis');
+
 
         // Transaksi admin
         Route::get('/transaksi', [AdminTransaksiController::class, 'index'])->name('transaksi.index');
@@ -120,14 +128,27 @@ Route::prefix('admin')
             ->whereNumber('id_transaksi')
             ->name('transaksi.updateStatus');
 
-        // Export
-        Route::get('/transaksi/export/pdf', [AdminTransaksiController::class, 'exportPdf'])->name('transaksi.export.pdf');
-        Route::get('/transaksi/export/excel', [AdminTransaksiController::class, 'exportExcel'])->name('transaksi.export.excel');
+        // ✅ NEW: Hapus transaksi (untuk tombol "Hapus" di index)
+        Route::delete('/transaksi/{id_transaksi}', [AdminTransaksiController::class, 'destroy'])
+            ->whereNumber('id_transaksi')
+            ->name('transaksi.destroy');
+
+
+
+        // ✅ Export (route tetap, tombolnya yang dipindah ke halaman Laporan)
+        Route::get('/transaksi/export/pdf', [AdminTransaksiController::class, 'exportPdf'])
+            ->name('transaksi.export.pdf');
+
+        Route::get('/transaksi/export/excel', [AdminTransaksiController::class, 'exportExcel'])
+            ->name('transaksi.export.excel');
+
+        // ✅ Laporan
+        Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
 
         /*
-        |--------------------------------------------------------------------------
+        |--------------------------------------------------------------------------|
         | SUPER ADMIN ONLY
-        |--------------------------------------------------------------------------
+        |--------------------------------------------------------------------------|
         */
         Route::middleware('super_admin')->group(function () {
             Route::get('/users', [UserController::class, 'index'])->name('users.index');

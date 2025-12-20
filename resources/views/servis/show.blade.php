@@ -23,14 +23,21 @@
     <a href="{{ route('servis.index') }}" class="text-sm font-bold text-[#0e5f69]/80 hover:text-[#0e5f69]">
       ← Kembali ke katalog
     </a>
+    
+    @php
+      // ✅ URL gambar publik dari storage
+      $img = !empty($servis->image_url) ? asset('storage/'.$servis->image_url) : null;
+    @endphp
 
     <div class="mt-6 overflow-hidden rounded-[28px] border-4 border-[#0e5f69] bg-white shadow-xl">
       <div class="grid grid-cols-1 md:grid-cols-2">
 
         {{-- Image --}}
         <div class="bg-slate-200">
-          @if(!empty($servis->image_url))
-            <img src="{{ $servis->image_url }}" alt="{{ $servis->nama_layanan }}" class="h-[320px] w-full object-cover md:h-full">
+          @if($img)
+            <img src="{{ $img }}"
+                 alt="{{ $servis->nama_layanan }}"
+                 class="h-[320px] w-full object-cover md:h-full">
           @else
             <div class="grid h-[320px] w-full place-items-center md:h-full">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-slate-500" viewBox="0 0 24 24" fill="currentColor">
