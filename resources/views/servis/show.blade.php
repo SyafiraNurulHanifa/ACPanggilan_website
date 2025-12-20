@@ -23,7 +23,7 @@
     <a href="{{ route('servis.index') }}" class="text-sm font-bold text-[#0e5f69]/80 hover:text-[#0e5f69]">
       ← Kembali ke katalog
     </a>
-    
+
     @php
       // ✅ URL gambar publik dari storage
       $img = !empty($servis->image_url) ? asset('storage/'.$servis->image_url) : null;
